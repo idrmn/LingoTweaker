@@ -5601,6 +5601,7 @@ impl Pipeline {
             "grammar-barbarism.xml",
             "grammar-style.xml",
             "grammar-punctuation.xml",
+            "grammar_custom.xml",
         ] {
             let path = data_dir.path().join("uk/rules").join(name);
             if path.lt_exists() {
