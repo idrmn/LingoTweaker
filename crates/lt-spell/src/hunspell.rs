@@ -1369,12 +1369,13 @@ fn parse_compound_rule(mode: FlagMode, rest: &str) -> Vec<Flag> {
                 continue;
             }
         }
+        let width = rest[i..].chars().next().map_or(1, char::len_utf8);
         if b[i] == b'*' || b[i] == b'?' {
             rule.push(b[i] as Flag);
         } else {
-            rule.extend(decode_flags(mode, &rest[i..i + 1]));
+            rule.extend(decode_flags(mode, &rest[i..i + width]));
         }
-        i += 1;
+        i += width;
     }
     rule
 }
