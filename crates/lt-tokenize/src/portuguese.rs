@@ -131,18 +131,12 @@ impl<'a> PortugueseWordTokenizer<'a> {
         let dot_index = tokenised.find('.');
         let dot_inside_sentence = dot_index.is_some_and(|i| i < tokenised.len() - 1);
         if dot_inside_sentence {
+            // Java's `$1·$2·$3` replacement erases a date matched by the
+            // second or third alternative; hiding the dots of whatever matched
+            // keeps the text, and so every later token position.
             tokenised = date_pattern()
                 .replace_all(&tokenised, |caps: &regex::Captures| {
-                    let group = |n: usize| caps.get(n).map(|g| g.as_str()).unwrap_or("");
-                    format!(
-                        "{}{}{}{}{}{}",
-                        group(1),
-                        NON_BREAKING_DOT_SUBST,
-                        group(2),
-                        NON_BREAKING_DOT_SUBST,
-                        group(3),
-                        ""
-                    )
+                    caps[0].replace('.', &NON_BREAKING_DOT_SUBST.to_string())
                 })
                 .into_owned();
             tokenised = dotted_numbers_pattern()
