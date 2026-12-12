@@ -702,6 +702,11 @@ impl Engine {
         self.pipeline.grammar.rules_loaded
     }
 
+    /// The compiled pattern rules, for a rule catalog.
+    pub fn compiled_rules(&self) -> &[std::sync::Arc<CompiledRule>] {
+        &self.pipeline.compiled_rules
+    }
+
     /// Check `text` and return sentences plus matches (UTF-8 byte offsets).
     pub fn check(&self, text: &str) -> Result<CheckResult> {
         self.pipeline.check(text, &self.options)
