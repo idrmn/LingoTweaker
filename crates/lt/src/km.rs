@@ -233,7 +233,6 @@ pub fn check_word_repeat_km(
         if is_word_km(&token) && eq_ignore_case(&prev_token, &token) && !ignore_km(tokens, orig_pos)
         {
             let prev_pos = view[i - 1].1.start_pos;
-            let pos = tr.start_pos;
             let replacements = vec![
                 Suggestion {
                     value: format!("{prev_token} {token}"),
@@ -254,10 +253,7 @@ pub fn check_word_repeat_km(
                     Option::<String>::None,
                     WORD_REPEAT_MESSAGE,
                     Some(WORD_REPEAT_SHORT.to_string()),
-                    TextRange::new(
-                        sentence_offset + prev_pos,
-                        sentence_offset + pos + prev_token.len(),
-                    ),
+                    TextRange::new(sentence_offset + prev_pos, sentence_offset + tr.end_pos()),
                     replacements,
                     "MISC",
                     SIMPLE_REPLACE_CATEGORY_NAME,
