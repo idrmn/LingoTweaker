@@ -14,11 +14,14 @@ macro_rules! pattern {
     };
 }
 
-pattern!(INSIDE_SUGGESTION, "<suggestion>(.+?)</suggestion>");
-pattern!(APOSTROPHE, r"(?i)([\p{L}\d-])'([\p{L}«])");
+pattern!(
+    INSIDE_SUGGESTION,
+    "<suggestion>([^\n\r\u{85}\u{2028}\u{2029}]+?)</suggestion>"
+);
+pattern!(APOSTROPHE, r"([\p{L}0-9-])'([\p{L}«])");
 pattern!(NBSPACE1, r"(?-u:\b)([a-zA-Z]\.) ([a-zA-Z]\.)");
 pattern!(NBSPACE2, r"(?-u:\b)([a-zA-Z]\.) ");
-pattern!(QUOTED_CHAR, r" '(.)'");
+pattern!(QUOTED_CHAR, " '([^\n\r\u{85}\u{2028}\u{2029}])'");
 pattern!(SINGLE_OPENING, "([\u{202f}\u{a0} «\"(])'");
 pattern!(SINGLE_CLOSING, "'([\u{202f}\u{a0} !?,.;:\")])");
 pattern!(GENITIVE, r"‘s(?-u:\b)([^’])");
