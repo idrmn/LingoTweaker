@@ -236,4 +236,15 @@ mod tests {
         let joined = join_emails_and_urls(tokens);
         assert_eq!(joined, vec!["http://example.org/x", " ", "y"]);
     }
+
+    #[test]
+    fn joins_emails_without_losing_text() {
+        let tokens = ["to", " ", "a", "@", "b", ".", "com-foo", " ", "now"]
+            .map(String::from)
+            .to_vec();
+        assert_eq!(
+            join_emails(tokens),
+            vec!["to", " ", "a@b.com", "-foo", " ", "now"]
+        );
+    }
 }

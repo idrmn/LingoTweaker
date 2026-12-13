@@ -328,4 +328,14 @@ mod tests {
         let tok = EnglishWordTokenizer::new(&f);
         assert_eq!(tok.tokenize("ok\u{FE0F}"), vec!["ok\u{FE0F}"]);
     }
+
+    #[test]
+    fn keeps_the_text_after_an_email() {
+        let f = tagged_all_true();
+        let tok = EnglishWordTokenizer::new(&f);
+        let text = "Write to a@b.com-foo today.";
+        let tokens = tok.tokenize(text);
+        assert_eq!(tokens.concat(), text);
+        assert!(tokens.contains(&"a@b.com".to_string()), "{tokens:?}");
+    }
 }

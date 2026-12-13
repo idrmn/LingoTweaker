@@ -56,3 +56,41 @@ impl<'a> SourceCursor<'a> {
         start..end
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_utf16_units() {
+        assert_eq!(utf16_len("abc"), 3);
+        assert_eq!(utf16_len("урок"), 4);
+        assert_eq!(utf16_len("a😀"), 3);
+    }
+
+    #[test]
+    fn maps_utf16_index_to_byte() {
+        assert_eq!(byte_at_utf16("урок", 2), 4);
+        assert_eq!(byte_at_utf16("a😀b", 3), 5);
+        assert_eq!(byte_at_utf16("a😀b", 2), 5, "inside a surrogate pair");
+        assert_eq!(byte_at_utf16("ab", 9), 2);
+    }
+
+    #[test]
+    fn keeps_positions_after_a_swapped_character() {
+        let text = "урок\u{2011}презентацію ok";
+        let mut source = SourceCursor::new(text);
+        let spans: Vec<&str> = ["урок", "-", "презентацію", " ", "ok"]
+            .into_iter()
+            .map(|token| &text[source.advance(token)])
+            .collect();
+        assert_eq!(spans, ["урок", "\u{2011}", "презентацію", " ", "ok"]);
+    }
+
+    #[test]
+    fn stops_at_the_end_of_the_text() {
+        let mut source = SourceCursor::new("ab");
+        assert_eq!(source.advance("abc"), 0..2);
+        assert_eq!(source.advance("d"), 2..2);
+    }
+}

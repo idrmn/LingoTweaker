@@ -322,4 +322,20 @@ mod tests {
         );
         assert_eq!(t.tokenize("R$ 10,50"), vec!["R$", " ", "10,50"]);
     }
+
+    #[test]
+    fn keeps_the_text_of_every_date_form() {
+        let is_tagged = |_: &str| false;
+        let t = PortugueseWordTokenizer::new(&is_tagged);
+        for text in [
+            "Em 10.05.2024 e x.",
+            "Em 2024.05.10 e x.",
+            "Em 2024-05-10 e x.",
+        ] {
+            assert_eq!(t.tokenize(text).concat(), text);
+        }
+        assert!(t
+            .tokenize("Em 2024.05.10 e x.")
+            .contains(&"2024.05.10".to_string()));
+    }
 }
