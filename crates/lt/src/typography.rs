@@ -18,6 +18,7 @@ pattern!(
     INSIDE_SUGGESTION,
     "<suggestion>([^\n\r\u{85}\u{2028}\u{2029}]+?)</suggestion>"
 );
+pattern!(MARK, r"\A\p{Mn}");
 pattern!(APOSTROPHE, r"([\p{L}0-9-])'([\p{L}«])");
 pattern!(NBSPACE1, r"(?-u:\b)([a-zA-Z]\.) ([a-zA-Z]\.)");
 pattern!(NBSPACE2, r"(?-u:\b)([a-zA-Z]\.) ");
@@ -118,8 +119,10 @@ pub fn to_advanced_typography(variant: &str, input: &str) -> String {
     }
 
     output = output.replace("...", "…");
-    output = NBSPACE1.replace_all(&output, "${1}\u{a0}${2}").into_owned();
-    output = NBSPACE2.replace_all(&output, "${1}\u{a0}").into_owned();
+    output = replace_at_word_start(&NBSPACE1, &output, |caps| {
+        format!("{}\u{a0}{}", &caps[1], &caps[2])
+    });
+    output = replace_at_word_start(&NBSPACE2, &output, |caps| format!("{}\u{a0}", &caps[1]));
     output = APOSTROPHE.replace_all(&output, "${1}’${2}").into_owned();
 
     if let Some(rest) = output.strip_prefix('\'') {
@@ -143,7 +146,15 @@ pub fn to_advanced_typography(variant: &str, input: &str) -> String {
             format!("{close_single}{}", &caps[1])
         })
         .into_owned();
-    output = GENITIVE.replace_all(&output, "’s${1}").into_owned();
+    output = GENITIVE
+        .replace_all(&output, |caps: &Captures| {
+            if caps[1].starts_with(is_mark) {
+                caps[0].to_owned()
+            } else {
+                format!("’s{}", &caps[1])
+            }
+        })
+        .into_owned();
 
     if let Some(rest) = output.strip_prefix('"') {
         output = format!("{open}{rest}");
@@ -171,33 +182,37 @@ pub fn to_advanced_typography(variant: &str, input: &str) -> String {
     }
 }
 
+fn elisions(input: &str, patterns: [&Regex; 3], open: &str, open_single: &str) -> String {
+    let [bare, double, single] = patterns;
+    let output = replace_at_word_start(bare, input, |caps| format!("{}’", &caps[1]));
+    let output = replace_at_word_start(double, &output, |caps| format!("{}’{open}", &caps[1]));
+    replace_at_word_start(single, &output, |caps| {
+        format!("{}’{open_single}", &caps[1])
+    })
+}
+
 fn catalan(input: &str, open: &str, open_single: &str) -> String {
-    let output = CA_APOSTROPHE.replace_all(input, "${1}’");
-    let output =
-        CA_APOSTROPHE_DOUBLE.replace_all(&output, |caps: &Captures| format!("{}’{open}", &caps[1]));
-    CA_APOSTROPHE_SINGLE
-        .replace_all(&output, |caps: &Captures| {
-            format!("{}’{open_single}", &caps[1])
-        })
-        .into_owned()
+    let patterns = [
+        &*CA_APOSTROPHE,
+        &*CA_APOSTROPHE_DOUBLE,
+        &*CA_APOSTROPHE_SINGLE,
+    ];
+    elisions(input, patterns, open, open_single)
 }
 
 fn german(input: &str) -> String {
-    let output = DE_ABBREVIATION.replace_all(input, "${1}\u{a0}${2}");
-    DE_ABBREVIATION
-        .replace_all(&output, "${1}\u{a0}${2}")
-        .into_owned()
+    let spaced = |caps: &Captures| format!("{}\u{a0}{}", &caps[1], &caps[2]);
+    let output = replace_at_word_start(&DE_ABBREVIATION, input, spaced);
+    replace_at_word_start(&DE_ABBREVIATION, &output, spaced)
 }
 
 fn french(input: &str, open: &str, open_single: &str) -> String {
-    let output = FR_APOSTROPHE.replace_all(input, "${1}’");
-    let output =
-        FR_APOSTROPHE_DOUBLE.replace_all(&output, |caps: &Captures| format!("{}’{open}", &caps[1]));
-    let output = FR_APOSTROPHE_SINGLE
-        .replace_all(&output, |caps: &Captures| {
-            format!("{}’{open_single}", &caps[1])
-        })
-        .into_owned();
+    let patterns = [
+        &*FR_APOSTROPHE,
+        &*FR_APOSTROPHE_DOUBLE,
+        &*FR_APOSTROPHE_SINGLE,
+    ];
+    let output = elisions(input, patterns, open, open_single);
     [
         ("\u{a0};", "\u{202f};"),
         ("\u{a0}!", "\u{202f}!"),
@@ -218,4 +233,29 @@ fn french(input: &str, open: &str, open_single: &str) -> String {
     ]
     .into_iter()
     .fold(output, |text, (from, to)| text.replace(from, to))
+}
+
+fn is_mark(c: char) -> bool {
+    MARK.is_match(c.encode_utf8(&mut [0; 4]))
+}
+
+/// Java's `\b` counts a BMP non-spacing mark after a letter or digit as part of the word.
+fn mark_ends_word(text: &str, at: usize) -> bool {
+    let mut before = text[..at].chars().rev();
+    before.next().is_some_and(|c| is_mark(c) && c <= '\u{ffff}')
+        && before
+            .find(|c| !is_mark(*c))
+            .is_some_and(char::is_alphanumeric)
+}
+
+fn replace_at_word_start(re: &Regex, text: &str, replace: impl Fn(&Captures) -> String) -> String {
+    re.replace_all(text, |caps: &Captures| {
+        let whole = caps.get(0).expect("group 0 is the whole match");
+        if mark_ends_word(text, whole.start()) {
+            whole.as_str().to_owned()
+        } else {
+            replace(caps)
+        }
+    })
+    .into_owned()
 }
