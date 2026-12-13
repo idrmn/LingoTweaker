@@ -431,7 +431,7 @@ fn adjust_text_for_tokenizing(text: &str) -> (String, Vec<(String, String)>) {
             .words_with_brackets
             .replace_all(
                 &text,
-                format!("$1\\[{NON_BREAKING_PLACEHOLDER2}$2\\]{NON_BREAKING_PLACEHOLDER2}"),
+                format!("$1[{NON_BREAKING_PLACEHOLDER2}$2]{NON_BREAKING_PLACEHOLDER2}"),
             )
             .into_owned();
     }
@@ -939,5 +939,10 @@ mod tests {
                 "."
             ]
         );
+    }
+
+    #[test]
+    fn uk_tokenizer_keeps_a_bracketed_inflection_in_the_word() {
+        assert_eq!(tokens("сл[ова] тут"), ["сл[ова]", " ", "тут"]);
     }
 }
