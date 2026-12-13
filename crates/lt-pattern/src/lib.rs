@@ -876,10 +876,12 @@ fn parameter_entity_systems(dtd: &str) -> Vec<String> {
         let Some(after_pct) = trimmed.strip_prefix('%') else {
             continue;
         };
-        let after_name = after_pct
+        let name_len = after_pct
             .trim_start()
-            .trim_start_matches(|c: char| !c.is_whitespace())
-            .trim_start();
+            .chars()
+            .take_while(|c| !c.is_whitespace())
+            .count();
+        let after_name = after_pct.trim_start()[name_len..].trim_start();
         if let Some(sys) = after_name.strip_prefix("SYSTEM") {
             let sys = sys.trim_start();
             if let Some(quote) = sys.chars().next().filter(|c| *c == '"' || *c == '\'') {

@@ -449,7 +449,7 @@ fn remove_previous_tags(sentence: &mut AnalyzedSentence) {
 /// gets `J `, everything else keeps the tag.
 fn get_next_pos_tag(postag: &str) -> String {
     if let Some(rest) = postag.strip_prefix("NC") {
-        format!("AQ0{}0", rest.chars().take(2).collect::<String>())
+        format!("AQ0{}0", &rest[..2])
     } else if let Some(rest) = postag.strip_prefix("N ") {
         format!("J {rest}")
     } else {
