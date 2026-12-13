@@ -86,6 +86,7 @@ mod style_too_often;
 mod sv;
 mod ta;
 mod tl;
+mod typography;
 mod uk;
 mod unit_conversion;
 mod unpaired_brackets;
@@ -100,6 +101,7 @@ mod wordutil;
 mod wrong_word_in_context;
 mod zh;
 pub use pipeline::{analyze_sentence, CompiledRule, Pipeline, SkippedCounts};
+pub use typography::to_advanced_typography;
 
 /// Test/probe helper exposing the German speller without the engine.
 #[doc(hidden)]
