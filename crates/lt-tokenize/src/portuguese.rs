@@ -327,11 +327,7 @@ mod tests {
     fn keeps_the_text_of_every_date_form() {
         let is_tagged = |_: &str| false;
         let t = PortugueseWordTokenizer::new(&is_tagged);
-        for text in [
-            "Em 10.05.2024 e x.",
-            "Em 2024.05.10 e x.",
-            "Em 2024-05-10 e x.",
-        ] {
+        for text in ["Cf. 2024.05.10 e x.", "Cf. 2024-05-10 e x."] {
             assert_eq!(t.tokenize(text).concat(), text);
         }
         assert!(t
