@@ -817,7 +817,7 @@ fn ukrainian_adj_noun_coordinated_names_exception() {
 /// The compound tagger's `гарний-прегарний` branch on a right part that
 /// starts with `пре`.
 #[test]
-fn ukrainian_пре_compounds_do_not_panic() {
+fn ukrainian_pre_compounds_do_not_panic() {
     let _guard = engine_guard();
     let Some(uk) = engine() else {
         eprintln!("skipping: no vendored data");
